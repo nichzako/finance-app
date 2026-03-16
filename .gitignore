@@ -30,8 +30,15 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files — เก็บเฉพาะ .env.example
+.env
+.env.local
+.env.production
+.env.development
+
+# SQLite dev database
+prisma/dev.db
+prisma/dev.db-journal
 
 # vercel
 .vercel
