@@ -12,8 +12,8 @@ export function MobileHeader({ userName }: MobileHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="md:hidden sticky top-0 z-40 bg-slate-900/95 backdrop-blur-sm border-b border-slate-800">
-      <div className="flex items-center justify-between px-4 h-14">
+    <header className="md:hidden sticky top-0 z-40 bg-slate-900/95 backdrop-blur-sm border-b border-slate-800 safe-top">
+      <div className="flex items-center justify-between px-4 h-14 safe-x">
         {/* Logo */}
         <div className="flex items-center gap-2">
           <div className="p-1.5 bg-emerald-500/20 rounded-lg">
@@ -25,7 +25,7 @@ export function MobileHeader({ userName }: MobileHeaderProps) {
         {/* User menu */}
         <button
           onClick={() => setMenuOpen((v) => !v)}
-          className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-slate-800 transition-colors"
+          className="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-slate-800 transition-colors min-h-[48px] min-w-[48px] touch-manipulation"
         >
           <div className="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 font-semibold text-xs">
             {userName?.[0]?.toUpperCase() ?? <User className="w-3 h-3" />}

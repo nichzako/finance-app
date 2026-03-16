@@ -2,14 +2,55 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Safe area for iOS notch / home indicator */
+/* ─── Mobile Web Foundation ─────────────────────────────────────────────── */
+
+/* Remove tap highlight on all interactive elements */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent overscroll / bounce effect on the page level */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+/* Full dynamic viewport height — accounts for browser chrome on mobile */
+body {
+  min-height: 100dvh;
+}
+
+/* Touch optimisation — prevents double-tap zoom on buttons/links */
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* ─── Safe Area Utilities ────────────────────────────────────────────────── */
+
+/* Top safe area (notch / Dynamic Island) */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Bottom safe area (home indicator) */
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Prevent text overflow on mobile */
-* {
-  -webkit-tap-highlight-color: transparent;
+/* Left / Right safe areas (landscape notch) */
+.safe-left {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+.safe-right {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Combined horizontal safe areas */
+.safe-x {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 @custom-variant dark (&:is(.dark *));
