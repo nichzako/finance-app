@@ -30,11 +30,9 @@ export function LoginForm() {
 
     startTransition(async () => {
       const result = await loginAction(formData);
-      if (result.success) {
-        toast.success("เข้าสู่ระบบสำเร็จ");
-        router.push("/dashboard");
-        router.refresh();
-      } else {
+      // ถ้า login สำเร็จ → Server Action จะ redirect ไป /dashboard โดยอัตโนมัติ
+      // ถ้ามาถึงบรรทัดนี้ แปลว่ามี error
+      if (!result.success) {
         setError(result.error ?? "เกิดข้อผิดพลาด");
       }
     });

@@ -65,8 +65,9 @@ export async function loginAction(
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
-      redirect: false,
+      redirectTo: "/dashboard",
     });
+    // signIn จะ throw NEXT_REDIRECT เมื่อสำเร็จ — จะไม่มาถึงบรรทัดนี้
     return { success: true };
   } catch (error) {
     if (error instanceof AuthError) {
@@ -77,6 +78,7 @@ export async function loginAction(
           return { success: false, error: "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง" };
       }
     }
+    // Re-throw NEXT_REDIRECT (เพื่อให้ Next.js จัดการ redirect + set cookie)
     throw error;
   }
 }
