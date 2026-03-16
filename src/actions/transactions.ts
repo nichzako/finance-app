@@ -4,7 +4,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import type { ActionResult, DashboardStats, PeriodFilter, TransactionWithCategory } from "@/types";
+import { toGregorianYear } from "@/types";
+import type { ActionResult, DashboardStats, MonthYearFilter, TransactionWithCategory } from "@/types";
 
 const transactionSchema = z.object({
   amount: z.coerce.number().positive("จำนวนเงินต้องมากกว่า 0"),
@@ -20,41 +21,25 @@ async function requireAuth() {
   return session.user.id;
 }
 
-// Compute date range from period filter
-function getDateRange(period: PeriodFilter): { gte: Date; lte: Date } {
-  const now = new Date();
-
-  if (period === "week") {
-    const day = now.getDay(); // 0=Sun
-    const diffToMon = (day === 0 ? -6 : 1 - day);
-    const monday = new Date(now);
-    monday.setDate(now.getDate() + diffToMon);
-    monday.setHours(0, 0, 0, 0);
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-    sunday.setHours(23, 59, 59, 999);
-    return { gte: monday, lte: sunday };
-  }
-
-  if (period === "year") {
-    return {
-      gte: new Date(now.getFullYear(), 0, 1),
-      lte: new Date(now.getFullYear(), 11, 31, 23, 59, 59),
-    };
-  }
-
-  // default: month
+/**
+ * แปลง MonthYearFilter (พ.ศ.) → ช่วงวันที่ (ค.ศ.) สำหรับ query
+ */
+function getMonthDateRange(filter: MonthYearFilter): { gte: Date; lte: Date } {
+  const ceYear = toGregorianYear(filter.year);
+  const month = filter.month - 1; // JS month is 0-indexed
   return {
-    gte: new Date(now.getFullYear(), now.getMonth(), 1),
-    lte: new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59),
+    gte: new Date(ceYear, month, 1, 0, 0, 0, 0),
+    lte: new Date(ceYear, month + 1, 0, 23, 59, 59, 999),
   };
 }
 
-export async function getTransactions(period?: PeriodFilter): Promise<TransactionWithCategory[]> {
+export async function getTransactions(
+  filter?: MonthYearFilter
+): Promise<TransactionWithCategory[]> {
   const userId = await requireAuth();
 
-  const where = period
-    ? { userId, date: getDateRange(period) }
+  const where = filter
+    ? { userId, date: getMonthDateRange(filter) }
     : { userId };
 
   const transactions = await prisma.transaction.findMany({
@@ -66,9 +51,11 @@ export async function getTransactions(period?: PeriodFilter): Promise<Transactio
   return transactions as unknown as TransactionWithCategory[];
 }
 
-export async function getDashboardStats(period: PeriodFilter = "month"): Promise<DashboardStats> {
+export async function getDashboardStats(
+  filter: MonthYearFilter
+): Promise<DashboardStats> {
   const userId = await requireAuth();
-  const dateRange = getDateRange(period);
+  const dateRange = getMonthDateRange(filter);
 
   const [incomeAgg, expenseAgg, recentTransactions, debtAgg] = await Promise.all([
     prisma.transaction.aggregate({

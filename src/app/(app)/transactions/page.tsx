@@ -2,27 +2,36 @@ import { Suspense } from "react";
 import { getTransactions, getCategories } from "@/actions/transactions";
 import { TransactionDialog } from "@/components/transactions/TransactionDialog";
 import { DeleteTransactionButton } from "@/components/transactions/DeleteTransactionButton";
-import { PeriodFilterTabs } from "@/components/shared/PeriodFilter";
+import { MonthYearPicker } from "@/components/shared/MonthYearPicker";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Plus, Pencil } from "lucide-react";
 import { format } from "date-fns";
 import { th } from "date-fns/locale";
-import type { PeriodFilter } from "@/types";
+import { toBuddhistYear, THAI_MONTHS } from "@/types";
+import type { MonthYearFilter } from "@/types";
 
 interface TransactionsPageProps {
-  searchParams: Promise<{ period?: string }>;
+  searchParams: Promise<{ month?: string; year?: string }>;
+}
+
+function parseFilter(params: { month?: string; year?: string }): MonthYearFilter {
+  const now = new Date();
+  const month = Number(params.month);
+  const year = Number(params.year);
+  return {
+    month: month >= 1 && month <= 12 ? month : now.getMonth() + 1,
+    year: year > 2400 ? year : toBuddhistYear(now.getFullYear()),
+  };
 }
 
 export default async function TransactionsPage({ searchParams }: TransactionsPageProps) {
   const params = await searchParams;
-  const period = (["week", "month", "year"].includes(params.period ?? "")
-    ? params.period
-    : undefined) as PeriodFilter | undefined;
+  const filter = parseFilter(params);
 
   const [transactions, categories] = await Promise.all([
-    getTransactions(period),
+    getTransactions(filter),
     getCategories(),
   ]);
 
@@ -33,23 +42,22 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
     .filter((t) => t.type === "EXPENSE")
     .reduce((s, t) => s + t.amount, 0);
 
-  const periodLabel = period
-    ? { week: "สัปดาห์นี้", month: "เดือนนี้", year: "ปีนี้" }[period]
-    : "ทั้งหมด";
-
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-white">รายการธุรกรรม</h1>
           <p className="text-slate-400 mt-1">
-            {transactions.length} รายการ — {periodLabel}
+            {transactions.length} รายการ —{" "}
+            <span className="text-emerald-400 font-medium">
+              {THAI_MONTHS[filter.month]} {filter.year}
+            </span>
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Suspense>
-            <PeriodFilterTabs current={period ?? "month"} />
+            <MonthYearPicker month={filter.month} year={filter.year} />
           </Suspense>
           <TransactionDialog
             categories={categories}
@@ -95,11 +103,14 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
         <CardContent>
           {transactions.length === 0 ? (
             <div className="text-center py-16 text-slate-500">
-              <p className="text-lg mb-2">ไม่มีรายการในช่วงเวลานี้</p>
+              <p className="text-lg mb-1">ไม่มีรายการใน</p>
+              <p className="text-emerald-400 font-medium mb-4">
+                {THAI_MONTHS[filter.month]} {filter.year}
+              </p>
               <TransactionDialog
                 categories={categories}
                 trigger={
-                  <Button className="bg-emerald-600 hover:bg-emerald-500 text-white mt-2">
+                  <Button className="bg-emerald-600 hover:bg-emerald-500 text-white">
                     <Plus className="w-4 h-4 mr-2" />
                     เพิ่มรายการ
                   </Button>
@@ -121,7 +132,8 @@ export default async function TransactionsPage({ searchParams }: TransactionsPag
                       </p>
                       <div className="flex items-center gap-2 mt-0.5">
                         <span className="text-xs text-slate-500">
-                          {format(new Date(tx.date), "d MMM yyyy", { locale: th })}
+                          {format(new Date(tx.date), "d MMM", { locale: th })}{" "}
+                          {toBuddhistYear(new Date(tx.date).getFullYear())}
                         </span>
                         <span className="text-xs text-slate-600">•</span>
                         <span className="text-xs text-slate-500">{tx.category.name}</span>

@@ -7,22 +7,51 @@ export type DebtType =
   | "CAR_LOAN"
   | "OTHER";
 
-export type PeriodFilter = "week" | "month" | "year";
+/** month: 1-12, year: พ.ศ. (Buddhist Era) */
+export interface MonthYearFilter {
+  month: number;
+  year: number; // พ.ศ.
+}
+
+/** แปลง พ.ศ. → ค.ศ. สำหรับส่งเข้า DB */
+export function toGregorianYear(buddhistYear: number): number {
+  return buddhistYear - 543;
+}
+
+/** แปลง ค.ศ. → พ.ศ. สำหรับแสดงผล */
+export function toBuddhistYear(gregorianYear: number): number {
+  return gregorianYear + 543;
+}
+
+export const THAI_MONTHS: Record<number, string> = {
+  1:  "มกราคม",
+  2:  "กุมภาพันธ์",
+  3:  "มีนาคม",
+  4:  "เมษายน",
+  5:  "พฤษภาคม",
+  6:  "มิถุนายน",
+  7:  "กรกฎาคม",
+  8:  "สิงหาคม",
+  9:  "กันยายน",
+  10: "ตุลาคม",
+  11: "พฤศจิกายน",
+  12: "ธันวาคม",
+};
 
 export const DEBT_TYPE_LABELS: Record<DebtType, string> = {
-  MORTGAGE: "หนี้บ้าน / ที่อยู่อาศัย",
-  CREDIT_CARD: "บัตรเครดิต",
+  MORTGAGE:      "หนี้บ้าน / ที่อยู่อาศัย",
+  CREDIT_CARD:   "บัตรเครดิต",
   PERSONAL_LOAN: "สินเชื่อส่วนบุคคล",
-  CAR_LOAN: "สินเชื่อรถยนต์",
-  OTHER: "อื่นๆ",
+  CAR_LOAN:      "สินเชื่อรถยนต์",
+  OTHER:         "อื่นๆ",
 };
 
 export const DEBT_TYPE_ICONS: Record<DebtType, string> = {
-  MORTGAGE: "🏠",
-  CREDIT_CARD: "💳",
+  MORTGAGE:      "🏠",
+  CREDIT_CARD:   "💳",
   PERSONAL_LOAN: "🏦",
-  CAR_LOAN: "🚗",
-  OTHER: "📋",
+  CAR_LOAN:      "🚗",
+  OTHER:         "📋",
 };
 
 export interface Category {
